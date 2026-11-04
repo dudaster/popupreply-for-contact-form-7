@@ -2,7 +2,7 @@
 Contributors: dudaster
 Tags: contact form 7, cf7 popup, form popup, contact form modal, success message popup
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 2.0.0
 License: GPLv2 or later
@@ -18,7 +18,7 @@ By default, Contact Form 7 prints its response message inside the form, where it
 
 **Tested with WordPress 7**
 
-PopupReply has been tested with WordPress 7.0 and the latest Contact Form 7 release. It uses no deprecated APIs and is ready for the current WordPress core.
+PopupReply has been tested with WordPress 7.1 and Contact Form 7 6.2. It uses no deprecated APIs and is ready for the current WordPress core.
 
 **What it does**
 
