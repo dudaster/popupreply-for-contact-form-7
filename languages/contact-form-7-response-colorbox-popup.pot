@@ -1,161 +1,240 @@
 # Copyright (C) 2026 dudaster
-# This file is distributed under the GPL-2.0-or-later license.
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PopupReply for Contact Form 7 2.0.0\n"
+"Project-Id-Version: PopupReply for Contact Form 7 and Elementor Forms 2.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/contact-form-7-response-colorbox-popup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-05-19T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-11-27T15:18:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: PopupReply 2.0.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: contact-form-7-response-colorbox-popup\n"
 
 #. Plugin Name of the plugin
-msgid "PopupReply for Contact Form 7"
+#: colorboxcf7response.php
+#: includes/class-popupreply-settings.php:156
+msgid "PopupReply for Contact Form 7 and Elementor Forms"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: colorboxcf7response.php
+msgid "https://wordpress.org/plugins/contact-form-7-response-colorbox-popup/"
 msgstr ""
 
 #. Description of the plugin
-msgid "Show Contact Form 7 success, error, spam and validation messages in a clean, accessible popup modal."
+#: colorboxcf7response.php
+msgid "Show Contact Form 7 and Elementor Pro form success, error, spam and validation messages in a clean, accessible popup modal."
 msgstr ""
 
-msgid "PopupReply"
+#. Author of the plugin
+#: colorboxcf7response.php
+msgid "dudaster"
 msgstr ""
 
-msgid "Contact Form 7 is not active. Settings are saved, but popups will not appear until Contact Form 7 is installed and active."
+#. Author URI of the plugin
+#: colorboxcf7response.php
+msgid "https://profiles.wordpress.org/dudaster/"
 msgstr ""
 
-msgid "Enable PopupReply"
+#: includes/class-popupreply-admin.php:58
+msgid "PopupReply needs Contact Form 7 or Elementor Pro to be installed and active before popups can appear."
 msgstr ""
 
-msgid "Show popup for"
-msgstr ""
-
-msgid "All responses"
-msgstr ""
-
-msgid "Success only"
-msgstr ""
-
-msgid "Errors only"
-msgstr ""
-
-msgid "Show original Contact Form 7 response under the form"
-msgstr ""
-
-msgid "Close on ESC key"
-msgstr ""
-
-msgid "Close on overlay click"
-msgstr ""
-
-msgid "Show close button"
-msgstr ""
-
-msgid "Auto-close popup"
-msgstr ""
-
-msgid "Auto-close delay (seconds)"
-msgstr ""
-
-msgid "Popup size"
-msgstr ""
-
-msgid "Small"
-msgstr ""
-
-msgid "Medium"
-msgstr ""
-
-msgid "Large"
-msgstr ""
-
-msgid "Popup style"
-msgstr ""
-
-msgid "Clean"
-msgstr ""
-
-msgid "Rounded"
-msgstr ""
-
-msgid "Minimal"
-msgstr ""
-
-msgid "System"
-msgstr ""
-
-msgid "Disable plugin CSS"
-msgstr ""
-
-msgid "Debug mode (browser console logging)"
-msgstr ""
-
-msgid "Enabled"
-msgstr ""
-
-msgid "Override the global PopupReply behaviour for this form. Leave fields empty to fall back to the defaults."
-msgstr ""
-
-msgid "Behaviour"
-msgstr ""
-
-msgid "Use global settings"
-msgstr ""
-
-msgid "Disable PopupReply for this form"
-msgstr ""
-
-msgid "Enable only for success messages"
-msgstr ""
-
-msgid "Enable for all response messages"
-msgstr ""
-
-msgid "Custom success title"
-msgstr ""
-
-msgid "Custom error title"
-msgstr ""
-
-msgid "Custom validation title"
-msgstr ""
-
-msgid "Custom spam title"
-msgstr ""
-
-msgid "Custom success message override"
-msgstr ""
-
-msgid "When set, this replaces the Contact Form 7 success message inside the popup."
-msgstr ""
-
-msgid "Custom CSS class"
-msgstr ""
-
-msgid "Added to the popup element for this form only."
-msgstr ""
-
-msgid "PopupReply for Contact Form 7 needs the Contact Form 7 plugin to be installed and active before popups can appear."
-msgstr ""
-
+#: includes/class-popupreply-admin.php:70
 msgid "Settings"
 msgstr ""
 
+#: includes/class-popupreply-assets.php:132
 msgid "Message sent"
 msgstr ""
 
+#: includes/class-popupreply-assets.php:133
 msgid "Please check the form"
 msgstr ""
 
+#: includes/class-popupreply-assets.php:134
 msgid "Message could not be sent"
 msgstr ""
 
+#: includes/class-popupreply-assets.php:135
 msgid "Message blocked"
 msgstr ""
 
+#: includes/class-popupreply-assets.php:136
 msgid "Close"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:89
+#: includes/class-popupreply-cf7-integration.php:113
+#: includes/class-popupreply-settings.php:76
+#: includes/class-popupreply-settings.php:77
+msgid "PopupReply"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:107
+msgid "Use global settings"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:108
+msgid "Disable PopupReply for this form"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:109
+msgid "Enable only for success messages"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:110
+msgid "Enable for all response messages"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:114
+msgid "Override the global PopupReply behaviour for this form. Leave fields empty to fall back to the defaults."
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:118
+msgid "Behaviour"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:128
+msgid "Custom success title"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:129
+msgid "Custom error title"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:130
+msgid "Custom validation title"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:131
+msgid "Custom spam title"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:134
+msgid "Custom success message override"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:137
+msgid "When set, this replaces the Contact Form 7 success message inside the popup."
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:141
+msgid "Custom CSS class"
+msgstr ""
+
+#: includes/class-popupreply-cf7-integration.php:144
+msgid "Added to the popup element for this form only."
+msgstr ""
+
+#: includes/class-popupreply-settings.php:160
+msgid "Neither Contact Form 7 nor Elementor Pro is active. Settings are saved, but popups will not appear until one of them is installed and active."
+msgstr ""
+
+#: includes/class-popupreply-settings.php:169
+msgid "Enable PopupReply"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:173
+msgid "Elementor Pro forms"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:175
+msgid "Also show Elementor Pro Form widget responses in the popup. Forms that already use the Popup or Redirect action after submit keep their own success behaviour."
+msgstr ""
+
+#: includes/class-popupreply-settings.php:176
+msgid "Elementor Pro is not active, so this setting has no effect yet."
+msgstr ""
+
+#: includes/class-popupreply-settings.php:181
+msgid "Show popup for"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:183
+msgid "All responses"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:184
+msgid "Success only"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:185
+msgid "Errors only"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:188
+msgid "Keep the original response visible under the form"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:189
+msgid "Close on ESC key"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:190
+msgid "Close on overlay click"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:191
+msgid "Show close button"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:192
+msgid "Auto-close popup"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:193
+msgid "Auto-close delay (seconds)"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:197
+msgid "Popup size"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:199
+msgid "Small"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:200
+msgid "Medium"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:201
+msgid "Large"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:207
+msgid "Popup style"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:209
+msgid "Clean"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:210
+msgid "Rounded"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:211
+msgid "Minimal"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:212
+msgid "System"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:215
+msgid "Disable plugin CSS"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:216
+msgid "Debug mode (browser console logging)"
+msgstr ""
+
+#: includes/class-popupreply-settings.php:251
+msgid "Enabled"
 msgstr ""

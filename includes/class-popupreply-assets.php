@@ -53,11 +53,17 @@ class PopupReply_Assets {
 			return;
 		}
 
+		// Nothing to listen to: CF7 is absent and Elementor forms are off.
+		if ( ! PopupReply_Plugin::is_cf7_active() && ! $this->elementor_forms_enabled( $opts ) ) {
+			return;
+		}
+
 		/**
 		 * Filter whether PopupReply assets load on the current request.
 		 *
-		 * Defaults to true whenever the plugin is enabled and CF7 is active,
-		 * which keeps shortcodes, blocks and Elementor-injected forms working.
+		 * Defaults to true whenever the plugin is enabled and a supported form
+		 * plugin is active, which keeps shortcodes, blocks, Elementor-injected
+		 * forms and forms inside Elementor popups working.
 		 * Site owners can return false to scope loading more tightly.
 		 *
 		 * @param bool $load Whether to load the assets.
@@ -87,6 +93,16 @@ class PopupReply_Assets {
 	}
 
 	/**
+	 * Whether popups for Elementor Pro forms are active on this site.
+	 *
+	 * @param array $opts Global settings.
+	 * @return bool
+	 */
+	private function elementor_forms_enabled( $opts ) {
+		return ! empty( $opts['elementor_forms'] ) && PopupReply_Plugin::is_elementor_pro_active();
+	}
+
+	/**
 	 * Build the configuration object handed to the frontend script.
 	 *
 	 * The `forms` key starts empty; the CF7 integration fills it in with the
@@ -99,6 +115,7 @@ class PopupReply_Assets {
 		return array(
 			'global' => array(
 				'enabled'                => (bool) $opts['enabled'],
+				'elementor_forms'        => $this->elementor_forms_enabled( $opts ),
 				'show_for'               => $opts['show_for'],
 				'show_original_response' => (bool) $opts['show_original_response'],
 				'close_on_esc'           => (bool) $opts['close_on_esc'],

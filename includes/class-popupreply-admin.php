@@ -39,10 +39,10 @@ class PopupReply_Admin {
 	}
 
 	/**
-	 * Warn when Contact Form 7 is not active.
+	 * Warn when no supported form plugin (CF7 or Elementor Pro) is active.
 	 */
 	public function cf7_missing_notice() {
-		if ( PopupReply_Plugin::is_cf7_active() ) {
+		if ( PopupReply_Plugin::has_supported_form_plugin() ) {
 			return;
 		}
 		if ( ! current_user_can( 'activate_plugins' ) ) {
@@ -55,7 +55,7 @@ class PopupReply_Admin {
 		}
 
 		echo '<div class="notice notice-warning"><p>';
-		echo esc_html__( 'PopupReply for Contact Form 7 needs the Contact Form 7 plugin to be installed and active before popups can appear.', 'contact-form-7-response-colorbox-popup' );
+		echo esc_html__( 'PopupReply needs Contact Form 7 or Elementor Pro to be installed and active before popups can appear.', 'contact-form-7-response-colorbox-popup' );
 		echo '</p></div>';
 	}
 

@@ -40,6 +40,7 @@ class PopupReply_Settings {
 	public function defaults() {
 		return array(
 			'enabled'                => true,
+			'elementor_forms'        => true,
 			'show_for'               => 'all',
 			'show_original_response' => true,
 			'close_on_esc'           => true,
@@ -127,6 +128,7 @@ class PopupReply_Settings {
 
 		return array(
 			'enabled'                => ! empty( $input['enabled'] ),
+			'elementor_forms'        => ! empty( $input['elementor_forms'] ),
 			'show_for'               => $show_for,
 			'show_original_response' => ! empty( $input['show_original_response'] ),
 			'close_on_esc'           => ! empty( $input['close_on_esc'] ),
@@ -151,11 +153,11 @@ class PopupReply_Settings {
 		$o = $this->get();
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'PopupReply for Contact Form 7', 'contact-form-7-response-colorbox-popup' ); ?></h1>
+			<h1><?php echo esc_html__( 'PopupReply for Contact Form 7 and Elementor Forms', 'contact-form-7-response-colorbox-popup' ); ?></h1>
 
-			<?php if ( ! PopupReply_Plugin::is_cf7_active() ) : ?>
+			<?php if ( ! PopupReply_Plugin::has_supported_form_plugin() ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php echo esc_html__( 'Contact Form 7 is not active. Settings are saved, but popups will not appear until Contact Form 7 is installed and active.', 'contact-form-7-response-colorbox-popup' ); ?></p>
+					<p><?php echo esc_html__( 'Neither Contact Form 7 nor Elementor Pro is active. Settings are saved, but popups will not appear until one of them is installed and active.', 'contact-form-7-response-colorbox-popup' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -165,6 +167,14 @@ class PopupReply_Settings {
 					<tbody>
 						<?php
 						$this->row_checkbox( $o, 'enabled', __( 'Enable PopupReply', 'contact-form-7-response-colorbox-popup' ) );
+						$this->row_checkbox(
+							$o,
+							'elementor_forms',
+							__( 'Elementor Pro forms', 'contact-form-7-response-colorbox-popup' ),
+							PopupReply_Plugin::is_elementor_pro_active()
+								? __( 'Also show Elementor Pro Form widget responses in the popup. Forms that already use the Popup or Redirect action after submit keep their own success behaviour.', 'contact-form-7-response-colorbox-popup' )
+								: __( 'Elementor Pro is not active, so this setting has no effect yet.', 'contact-form-7-response-colorbox-popup' )
+						);
 						$this->row_select(
 							$o,
 							'show_for',
@@ -175,7 +185,7 @@ class PopupReply_Settings {
 								'errors'  => __( 'Errors only', 'contact-form-7-response-colorbox-popup' ),
 							)
 						);
-						$this->row_checkbox( $o, 'show_original_response', __( 'Show original Contact Form 7 response under the form', 'contact-form-7-response-colorbox-popup' ) );
+						$this->row_checkbox( $o, 'show_original_response', __( 'Keep the original response visible under the form', 'contact-form-7-response-colorbox-popup' ) );
 						$this->row_checkbox( $o, 'close_on_esc', __( 'Close on ESC key', 'contact-form-7-response-colorbox-popup' ) );
 						$this->row_checkbox( $o, 'close_on_overlay', __( 'Close on overlay click', 'contact-form-7-response-colorbox-popup' ) );
 						$this->row_checkbox( $o, 'show_close_button', __( 'Show close button', 'contact-form-7-response-colorbox-popup' ) );
@@ -226,11 +236,12 @@ class PopupReply_Settings {
 	/**
 	 * Render a checkbox row.
 	 *
-	 * @param array  $o     Current settings.
-	 * @param string $key   Option key.
-	 * @param string $label Field label.
+	 * @param array  $o           Current settings.
+	 * @param string $key         Option key.
+	 * @param string $label       Field label.
+	 * @param string $description Optional help text shown under the checkbox.
 	 */
-	private function row_checkbox( $o, $key, $label ) {
+	private function row_checkbox( $o, $key, $label, $description = '' ) {
 		?>
 		<tr>
 			<th scope="row"><?php echo esc_html( $label ); ?></th>
@@ -239,6 +250,9 @@ class PopupReply_Settings {
 					<input type="checkbox" name="<?php echo esc_attr( $this->field_name( $key ) ); ?>" value="1" <?php checked( ! empty( $o[ $key ] ) ); ?> />
 					<?php echo esc_html__( 'Enabled', 'contact-form-7-response-colorbox-popup' ); ?>
 				</label>
+				<?php if ( '' !== $description ) : ?>
+					<p class="description"><?php echo esc_html( $description ); ?></p>
+				<?php endif; ?>
 			</td>
 		</tr>
 		<?php

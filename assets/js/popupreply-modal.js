@@ -1,9 +1,16 @@
 /**
- * PopupReply for Contact Form 7 — frontend modal.
+ * PopupReply for Contact Form 7 and Elementor Forms — frontend modal.
  *
  * Vanilla JavaScript. No jQuery, no Colorbox, no external libraries.
- * Listens to native Contact Form 7 DOM events and shows the response
- * message in a single reusable, accessible modal dialog.
+ *
+ * One reusable, accessible modal dialog, fed by small per-plugin adapters:
+ *  - Contact Form 7: native `wpcf7*` DOM events.
+ *  - Elementor Pro Form widget: the response message Elementor appends to
+ *    the form (its own events are jQuery-only, which native listeners
+ *    cannot see).
+ * Every adapter hands its result to report(), which applies the shared
+ * rules (enabled, show_for, per-form mode, de-duplication) and opens the
+ * modal.
  */
 ( function () {
 	'use strict';
@@ -12,19 +19,9 @@
 	var G = DATA.global || {};
 	var I18N = DATA.i18n || {};
 
-	/**
-	 * CF7 event name -> popup type.
-	 */
-	var EVENT_TYPE = {
-		wpcf7mailsent: 'success',
-		wpcf7invalid: 'validation',
-		wpcf7mailfailed: 'error',
-		wpcf7spam: 'warning'
-	};
-
 	var modal = null; // Cached DOM references, built once.
 	var isOpen = false;
-	var lastFocused = null; // Element focused before the modal opened.
+	var lastFocused = null; // Element to refocus when the modal closes.
 	var autoCloseTimer = null;
 	var dedupe = { sig: '', at: 0 };
 
@@ -37,23 +34,12 @@
 		}
 	}
 
-	/**
-	 * Per-form settings map (filled in by an inline script in the footer).
-	 */
-	function forms() {
-		return ( window.PopupReplyData && window.PopupReplyData.forms ) || {};
-	}
+	/* ------------------------------------------------------------------ *
+	 * Shared rules
+	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Resolve the settings for a given CF7 form id.
-	 */
-	function formSettings( formId ) {
-		var map = forms();
-		return map[ formId ] || map[ String( formId ) ] || { mode: 'global' };
-	}
-
-	/**
-	 * Decide whether a popup should appear for this event.
+	 * Decide whether a popup should appear for this response.
 	 *
 	 * Precedence: a per-form `mode` always overrides the global `show_for`
 	 * rule. The `global` mode defers to the site-wide setting.
@@ -106,24 +92,48 @@
 	}
 
 	/**
-	 * Resolve the popup message. Per-form success override wins; otherwise
-	 * the message comes straight from the CF7 API response.
+	 * Single entry point for every adapter.
+	 *
+	 * @param {Object}  r
+	 * @param {string}  r.source          Adapter name ('cf7', 'elementor').
+	 * @param {string}  r.formKey         Identifies the form on the page.
+	 * @param {string}  r.type            success | validation | error | warning.
+	 * @param {string}  r.message         Response message (plain text).
+	 * @param {Object}  [r.settings]      Per-form settings, { mode: 'global' } by default.
+	 * @param {Element} [r.inlineEl]      Inline response to hide when show_original_response is off.
+	 * @param {Element} [r.returnFocusEl] Focus target on close when nothing useful had focus.
 	 */
-	function messageFor( type, fs, detail, formEl ) {
-		if ( 'success' === type && fs.custom_success_message ) {
-			return fs.custom_success_message;
+	function report( r ) {
+		var fs = r.settings || { mode: 'global' };
+
+		// Suppress duplicate dispatches for the same submit.
+		var sig = r.source + ':' + r.formKey + ':' + r.type;
+		var now = Date.now();
+		if ( sig === dedupe.sig && ( now - dedupe.at ) < 600 ) {
+			log( 'duplicate suppressed', sig );
+			return;
 		}
-		if ( detail && detail.apiResponse && detail.apiResponse.message ) {
-			return detail.apiResponse.message;
+		dedupe.sig = sig;
+		dedupe.at = now;
+
+		if ( ! shouldShow( r.type, fs ) ) {
+			log( 'skipped', r.source, r.type, 'form', r.formKey );
+			return;
 		}
-		if ( formEl && formEl.querySelector ) {
-			var out = formEl.querySelector( '.wpcf7-response-output' );
-			if ( out ) {
-				return ( out.textContent || '' ).trim();
-			}
+
+		// Optionally hide the inline response so the popup is the only one.
+		if ( ! G.show_original_response && r.inlineEl ) {
+			r.inlineEl.style.display = 'none';
 		}
-		return '';
+
+		var message = ( 'success' === r.type && fs.custom_success_message ) ? fs.custom_success_message : r.message;
+
+		open( r.type, message, titleFor( r.type, fs ), fs.custom_css_class || '', r.returnFocusEl );
 	}
+
+	/* ------------------------------------------------------------------ *
+	 * Modal
+	 * ------------------------------------------------------------------ */
 
 	/**
 	 * Visible, focusable descendants of a container.
@@ -255,8 +265,12 @@
 
 	/**
 	 * Open (or update) the modal.
+	 *
+	 * @param {Element} [returnFocusEl] Used when focus sits on <body> at open
+	 *                                  time (e.g. the submit button was
+	 *                                  disabled while the form was sending).
 	 */
-	function open( type, message, title, cssClass ) {
+	function open( type, message, title, cssClass, returnFocusEl ) {
 		if ( ! modal ) {
 			buildModal();
 		}
@@ -283,7 +297,8 @@
 		}
 
 		if ( ! isOpen ) {
-			lastFocused = document.activeElement;
+			var active = document.activeElement;
+			lastFocused = ( active && active !== document.body ) ? active : ( returnFocusEl || null );
 			modal.root.removeAttribute( 'hidden' );
 			isOpen = true;
 			document.addEventListener( 'keydown', onKeydown, true );
@@ -317,17 +332,36 @@
 		isOpen = false;
 		document.removeEventListener( 'keydown', onKeydown, true );
 		document.body.classList.remove( 'popupreply-modal-open' );
-		if ( lastFocused && 'function' === typeof lastFocused.focus ) {
+		if ( lastFocused && document.contains( lastFocused ) && 'function' === typeof lastFocused.focus ) {
 			lastFocused.focus();
 		}
 		lastFocused = null;
 		log( 'closed' );
 	}
 
+	/* ------------------------------------------------------------------ *
+	 * Adapter: Contact Form 7
+	 * ------------------------------------------------------------------ */
+
 	/**
-	 * Find the CF7 form element for an event.
+	 * CF7 event name -> popup type.
 	 */
-	function resolveFormEl( e ) {
+	var CF7_EVENT_TYPE = {
+		wpcf7mailsent: 'success',
+		wpcf7invalid: 'validation',
+		wpcf7mailfailed: 'error',
+		wpcf7spam: 'warning'
+	};
+
+	/**
+	 * Per-form CF7 settings (filled in by an inline script in the footer).
+	 */
+	function cf7FormSettings( formId ) {
+		var map = ( window.PopupReplyData && window.PopupReplyData.forms ) || {};
+		return map[ formId ] || map[ String( formId ) ] || { mode: 'global' };
+	}
+
+	function cf7FormEl( e ) {
 		var t = e.target;
 		if ( t && t.closest ) {
 			return t.closest( 'form.wpcf7-form' ) || t.closest( '.wpcf7' ) || t;
@@ -335,10 +369,7 @@
 		return t;
 	}
 
-	/**
-	 * Find the CF7 form id for an event.
-	 */
-	function resolveFormId( e, formEl ) {
+	function cf7FormId( e, formEl ) {
 		if ( e.detail && e.detail.contactFormId ) {
 			return parseInt( e.detail.contactFormId, 10 ) || 0;
 		}
@@ -352,63 +383,173 @@
 	}
 
 	/**
-	 * Handle a single CF7 response event.
+	 * The message comes straight from the CF7 API response, falling back to
+	 * the inline response output.
 	 */
-	function handle( eventName, e ) {
-		var type = EVENT_TYPE[ eventName ];
-		if ( ! type ) {
-			return;
+	function cf7Message( detail, formEl ) {
+		if ( detail && detail.apiResponse && detail.apiResponse.message ) {
+			return detail.apiResponse.message;
 		}
-
-		var formEl = resolveFormEl( e );
-		var formId = resolveFormId( e, formEl );
-
-		// Suppress duplicate dispatches for the same submit.
-		var sig = formId + ':' + eventName;
-		var now = Date.now();
-		if ( sig === dedupe.sig && ( now - dedupe.at ) < 600 ) {
-			log( 'duplicate suppressed', sig );
-			return;
-		}
-		dedupe.sig = sig;
-		dedupe.at = now;
-
-		var fs = formSettings( formId );
-
-		if ( ! shouldShow( type, fs ) ) {
-			log( 'skipped', type, 'form', formId );
-			return;
-		}
-
-		// Optionally hide the inline CF7 response so the popup is the only one.
-		if ( ! G.show_original_response && formEl && formEl.querySelector ) {
+		if ( formEl && formEl.querySelector ) {
 			var out = formEl.querySelector( '.wpcf7-response-output' );
 			if ( out ) {
-				out.style.display = 'none';
+				return ( out.textContent || '' ).trim();
 			}
 		}
+		return '';
+	}
 
-		open(
-			type,
-			messageFor( type, fs, e.detail, formEl ),
-			titleFor( type, fs ),
-			fs.custom_css_class || ''
-		);
+	function initCF7() {
+		Object.keys( CF7_EVENT_TYPE ).forEach( function ( name ) {
+			document.addEventListener( name, function ( e ) {
+				var formEl = cf7FormEl( e );
+				var formId = cf7FormId( e, formEl );
+				var hasQuery = formEl && formEl.querySelector;
+				report( {
+					source: 'cf7',
+					formKey: String( formId ),
+					type: CF7_EVENT_TYPE[ name ],
+					message: cf7Message( e.detail, formEl ),
+					settings: cf7FormSettings( formId ),
+					inlineEl: hasQuery ? formEl.querySelector( '.wpcf7-response-output' ) : null,
+					returnFocusEl: hasQuery ? formEl.querySelector( '.wpcf7-submit' ) : null
+				} );
+			}, false );
+		} );
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Adapter: Elementor Pro Form widget
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Decide which popup type an Elementor Pro form message represents.
+	 *
+	 * After every AJAX submission Elementor appends exactly one form-level
+	 * message as a direct child of the <form class="elementor-form">:
+	 *
+	 *  - `.elementor-message-success`: the submission went through.
+	 *  - `.elementor-message-danger`: something failed. Elementor uses this
+	 *    one class for every failure:
+	 *      - field validation (server side): the offending field groups also
+	 *        get `.elementor-error` (the field's own message sits inline next
+	 *        to it). reCAPTCHA failures land here too, since Elementor attaches
+	 *        them to the reCAPTCHA field.
+	 *      - spam: the honeypot and Akismet report an error that is not tied
+	 *        to a visible field, so NO `.elementor-error` appears.
+	 *      - server errors (e.g. the Email action could not send) and network
+	 *        errors: no `.elementor-error` either.
+	 *
+	 * Observed on Elementor Pro 4.1.2 (texts are the defaults; site owners
+	 * can edit and translate them under the form's Custom Messages):
+	 *
+	 *   case               class    .elementor-error  text
+	 *   success            success  0                 "Your submission was successful."
+	 *   field validation   danger   1+                "Your submission failed because of an error."
+	 *   honeypot (spam)    danger   0                 "Your submission failed because of an error."
+	 *   email not sent     danger   0                 "...because of a server error." + "...because of an error."
+	 *
+	 * Elementor has no dedicated spam state, and on the page a honeypot hit
+	 * looks exactly like a generic error, so 'warning' cannot be detected
+	 * reliably.
+	 *
+	 * @param {Element} msgEl  The appended `.elementor-message` element.
+	 * @param {Element} formEl The `form.elementor-form` it belongs to.
+	 * @return {?string} 'success' | 'validation' | 'error' | 'warning', or
+	 *                   null to show no popup for this message.
+	 */
+	function classifyElementorMessage( msgEl, formEl ) {
+		if ( msgEl.classList.contains( 'elementor-message-success' ) ) {
+			return 'success';
+		}
+		if ( msgEl.classList.contains( 'elementor-message-danger' ) ) {
+			// Marked fields mean the visitor can fix the input. Everything else
+			// (server, network, honeypot/Akismet) is a plain error: spam cannot
+			// be told apart from a generic failure on the page.
+			return formEl.querySelector( '.elementor-error' ) ? 'validation' : 'error';
+		}
+		// Unknown message type (e.g. a future Elementor version): leave it to
+		// Elementor's inline message rather than guess.
+		return null;
 	}
 
 	/**
-	 * Attach the CF7 event listeners.
+	 * Plain text of an Elementor message. Elementor joins several error
+	 * messages with <br>; keep them on separate lines (the popup message
+	 * uses `white-space: pre-line`).
 	 */
+	function elementorMessageText( msgEl ) {
+		var clone = msgEl.cloneNode( true );
+		[].forEach.call( clone.querySelectorAll( 'br' ), function ( br ) {
+			br.parentNode.replaceChild( document.createTextNode( '\n' ), br );
+		} );
+		[].forEach.call( clone.querySelectorAll( 'div, p' ), function ( block ) {
+			block.insertBefore( document.createTextNode( '\n' ), block.firstChild );
+		} );
+		return ( clone.textContent || '' ).trim();
+	}
+
+	function onElementorMessage( msgEl, formEl ) {
+		var type = classifyElementorMessage( msgEl, formEl );
+		if ( ! type ) {
+			log( 'elementor message not classified', msgEl.className );
+			return;
+		}
+
+		// The form's own Popup / Redirect action already covers success.
+		var widget = formEl.closest( '.elementor-widget-form' );
+		if ( 'success' === type && widget && widget.hasAttribute( 'data-popupreply-skip-success' ) ) {
+			log( 'elementor success left to the form\'s own action' );
+			return;
+		}
+
+		var postId = formEl.querySelector( 'input[name="post_id"]' );
+		var formId = formEl.querySelector( 'input[name="form_id"]' );
+
+		report( {
+			source: 'elementor',
+			formKey: ( postId ? postId.value : '' ) + '-' + ( formId ? formId.value : '' ),
+			type: type,
+			message: elementorMessageText( msgEl ),
+			inlineEl: msgEl,
+			returnFocusEl: formEl.querySelector( '[type="submit"]' )
+		} );
+	}
+
+	function initElementor() {
+		if ( ! G.elementor_forms || ! window.MutationObserver ) {
+			return;
+		}
+		// Observe the whole document: forms can also live in Elementor popups
+		// or arrive later via AJAX. The filter below is cheap and only reacts
+		// to form-level messages, not the per-field inline ones.
+		new window.MutationObserver( function ( mutations ) {
+			mutations.forEach( function ( m ) {
+				[].forEach.call( m.addedNodes, function ( node ) {
+					if ( 1 !== node.nodeType || ! node.classList.contains( 'elementor-message' ) ) {
+						return;
+					}
+					var parent = node.parentNode;
+					if ( parent && parent.matches && parent.matches( 'form.elementor-form' ) ) {
+						onElementorMessage( node, parent );
+					}
+				} );
+			} );
+		} ).observe( document.body, { childList: true, subtree: true } );
+		log( 'elementor adapter on' );
+	}
+
+	/* ------------------------------------------------------------------ *
+	 * Boot
+	 * ------------------------------------------------------------------ */
+
 	function init() {
 		if ( ! G.enabled ) {
 			log( 'disabled globally' );
 			return;
 		}
-		Object.keys( EVENT_TYPE ).forEach( function ( name ) {
-			document.addEventListener( name, function ( e ) {
-				handle( name, e );
-			}, false );
-		} );
+		initCF7();
+		initElementor();
 		log( 'initialised' );
 	}
 
